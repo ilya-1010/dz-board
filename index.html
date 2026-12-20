@@ -1,366 +1,417 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Дневник — Домашние задания</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  body {
-    font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
-    background: #f0f2f8; color: #1e2330; min-height: 100vh;
-  }
-
-  /* ===== ШАПКА ===== */
-  .header {
-    background: linear-gradient(135deg, #4f46e5, #7c3aed);
-    color: #fff; padding: 26px 20px 58px;
-    border-radius: 0 0 24px 24px;
-  }
-  .header h1 { font-size: 25px; font-weight: 700; }
-  .header p  { opacity: .85; margin-top: 4px; font-size: 14px; }
-  .container { max-width: 480px; margin: 0 auto; padding: 0 16px 100px; }
-  .header-wrap { max-width: 480px; margin: 0 auto; padding: 0 16px; }
-
-  /* ===== КАРТОЧКИ ===== */
-  .card {
-    background: #fff; border-radius: 16px; padding: 20px;
-    box-shadow: 0 4px 16px rgba(30, 35, 48, .07);
-    animation: pop .25s ease;
-  }
-  @keyframes pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; } }
-
-  /* ===== ФОРМЫ ===== */
-  label { display: block; font-size: 13px; font-weight: 600; color: #5a6172;
-          margin: 14px 0 6px; text-transform: uppercase; letter-spacing: .4px; }
-  input, textarea {
-    width: 100%; padding: 13px 14px; border: 1.5px solid #e2e6ef;
-    border-radius: 12px; font-size: 16px; background: #f8f9fc;
-    transition: border .2s; font-family: inherit;
-  }
-  input:focus, textarea:focus { outline: none; border-color: #4f46e5; background: #fff; }
-
-  /* ===== КНОПКИ ===== */
-  button { border: 0; border-radius: 12px; font-size: 16px; font-weight: 600;
-           cursor: pointer; font-family: inherit; transition: transform .1s; }
-  button:active { transform: scale(.97); }
-  .btn-main  { width: 100%; padding: 14px; margin-top: 18px;
-               background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; }
-  .btn-green { width: 100%; padding: 14px; margin-top: 18px;
-               background: linear-gradient(135deg, #059669, #10b981); color: #fff; }
-  .btn-gray  { width: 100%; padding: 13px; margin-top: 10px; background: #eef1f7; color: #444; }
-  .err { color: #e11d48; font-size: 14px; min-height: 18px; margin-top: 6px; }
-
-  /* ===== ПАНЕЛЬ ПОЛЬЗОВАТЕЛЯ ===== */
-  .topbar { display: flex; justify-content: space-between; align-items: center;
-            margin-bottom: 14px; margin-top: -34px; }
-  .chip {
-    background: #fff; border-radius: 999px; padding: 8px 16px;
-    font-size: 14px; font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,.08);
-  }
-  .chip button { background: none; padding: 0; font-size: 14px; color: #e11d48; }
-
-  /* ===== ФИЛЬТРЫ ===== */
-  .filters { display: flex; gap: 8px; margin-bottom: 14px; }
-  .filters button {
-    flex: 1; padding: 9px 4px; font-size: 13.5px; border-radius: 999px;
-    background: #e8ebf3; color: #555;
-  }
-  .filters button.on { background: #4f46e5; color: #fff; }
-
-  /* ===== КАРТОЧКИ ЗАДАНИЙ ===== */
-  .hw {
-    background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 12px;
-    display: flex; gap: 12px; align-items: flex-start;
-    box-shadow: 0 2px 10px rgba(30,35,48,.06);
-    animation: pop .25s ease;
-    border-left: 4px solid #4f46e5;
-  }
-  .hw .info { flex: 1; min-width: 0; }
-  .hw .subj { font-weight: 700; font-size: 16px; }
-  .hw .date {
-    display: inline-block; font-size: 12.5px; font-weight: 600;
-    background: #eef2ff; color: #4f46e5;
-    padding: 3px 10px; border-radius: 999px; margin: 6px 0 4px;
-  }
-  .hw .date.soon { background: #fef3c7; color: #b45309; }
-  .hw .date.over { background: #ffe4e6; color: #be123c; }
-  .hw .txt { font-size: 14.5px; color: #4b5563; }
-  .hw.done { opacity: .55; border-left-color: #c7cad1; }
-  .hw.done .subj, .hw.done .txt { text-decoration: line-through; }
-  .acts { display: flex; flex-direction: column; gap: 6px; }
-  .acts button {
-    width: 36px; height: 36px; border-radius: 10px; font-size: 15px;
-    background: #f0f2f8; display: flex; align-items: center; justify-content: center;
-  }
-  .acts .ok { background: #e7f8f0; }
-  .empty { text-align: center; color: #9aa1b2; padding: 40px 20px; }
-  .empty .big { font-size: 44px; margin-bottom: 10px; }
-
-  /* ===== БОЛЬШАЯ КНОПКА ВНИЗУ ===== */
-  .fab {
-    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
-    width: calc(100% - 32px); max-width: 448px; padding: 16px;
-    background: linear-gradient(135deg, #4f46e5, #7c3aed);
-    color: #fff; font-size: 16px; font-weight: 700;
-    box-shadow: 0 8px 24px rgba(79, 70, 229, .4);
-    border-radius: 16px; z-index: 5;
-  }
-  .fab:active { transform: translateX(-50%) scale(.97); }
-
-  /* ===== ЭКРАНЫ ===== */
-  .screen { display: none; }
-  .screen.active { display: block; }
-  .auth-logo { text-align: center; font-size: 52px; margin-bottom: 8px; }
-  .auth-title { text-align: center; font-size: 22px; font-weight: 700; margin-bottom: 4px; }
-  .auth-sub { text-align: center; color: #7a8199; font-size: 14px; margin-bottom: 14px; }
-  .link { text-align: center; margin-top: 14px; color: #4f46e5; font-weight: 600;
-          font-size: 14px; cursor: pointer; }
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Arial,sans-serif}
+body{background:linear-gradient(180deg,#0b1f3a 0%,#1b3a6b 55%,#2c5282 100%);min-height:100vh;color:#1a2233}
+.snow{position:fixed;top:-12px;z-index:1;color:#fff;opacity:.85;animation:fall linear infinite;pointer-events:none;user-select:none}
+@keyframes fall{to{transform:translateY(105vh)}}
+#auth{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:16px;position:relative;z-index:2}
+.card{background:#fff;border-radius:20px;padding:32px 28px;max-width:380px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.4);text-align:center}
+.tree{font-size:56px}
+h1{color:#123a7a;font-size:26px;margin:12px 0 4px}
+.sub{color:#5a6b8c;font-size:14px;margin-bottom:18px}
+label{display:block;text-align:left;font-size:13px;font-weight:600;color:#345;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:12px;border:1.5px solid #c6d2e8;border-radius:12px;font-size:15px;outline:none;background:#fff;color:#1a2233}
+input:focus,textarea:focus,select:focus{border-color:#2b5fd9}
+textarea{min-height:90px;resize:vertical}
+.btn{width:100%;padding:13px;border:0;border-radius:12px;background:linear-gradient(90deg,#2b5fd9,#6a3bd8);color:#fff;font-size:16px;font-weight:600;cursor:pointer;margin-top:18px}
+.btn:hover{filter:brightness(1.1)}
+.btn-sm{width:auto;padding:8px 16px;font-size:14px;margin:0}
+.link{color:#2b5fd9;font-weight:600;cursor:pointer;display:inline-block;margin-top:16px}
+.note{color:#8b97ad;font-size:12px;margin-top:14px}
+#app{position:relative;z-index:2;max-width:680px;margin:0 auto;padding:0 14px 90px}
+header{background:linear-gradient(90deg,#123a7a,#6a3bd8);margin:0 -14px 16px;padding:22px 18px 18px;color:#fff;border-radius:0 0 24px 24px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.headrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hello{font-size:22px;font-weight:700}
+.left{font-size:14px;opacity:.9;margin-top:4px}
+.out{background:rgba(255,255,255,.18);border:0;color:#fff;padding:8px 14px;border-radius:20px;cursor:pointer;font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.18);padding:6px 12px;border-radius:20px;font-size:13px;margin-top:10px}
+.tabs{display:flex;gap:8px;margin:0 0 14px;background:#fff;padding:6px;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.15)}
+.tab{flex:1;text-align:center;padding:9px 4px;border-radius:12px;cursor:pointer;font-size:14px;font-weight:600;color:#5a6b8c}
+.tab.on{background:linear-gradient(90deg,#2b5fd9,#6a3bd8);color:#fff}
+.hw{background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);display:flex;justify-content:space-between;gap:12px;position:relative;overflow:hidden}
+.hw::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(#2b5fd9,#6a3bd8)}
+.hw.done{opacity:.65}
+.hw.done::before{background:#28a745}
+.info{flex:1;min-width:0}
+.subj{font-weight:700;color:#123a7a;font-size:16px}
+.date{font-size:13px;color:#3f5; margin:2px 0}
+.date.late{color:#d33;font-weight:700}
+.date.soon{color:#e8890c;font-weight:600}
+.txt{font-size:14px;color:#33415c;white-space:pre-wrap;word-wrap:break-word}
+.photo-thumb{margin-top:8px;max-width:180px;max-height:120px;border-radius:10px;cursor:pointer;border:2px solid #dbe4f5}
+.acts{display:flex;flex-direction:column;gap:8px;justify-content:center}
+.acts button{width:38px;height:38px;border:0;border-radius:10px;background:#eef2fb;cursor:pointer;font-size:16px}
+.acts button:hover{background:#dce6fa}
+.empty{text-align:center;color:#cdd9f0;padding:40px 10px;font-size:15px}
+.big{font-size:44px;margin-bottom:8px}
+.fab{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:5;background:linear-gradient(90deg,#2b5fd9,#6a3bd8);color:#fff;border:0;padding:15px 30px;border-radius:30px;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 12px 30px rgba(43,95,217,.5)}
+.modal-bg{position:fixed;inset:0;background:rgba(5,15,35,.75);z-index:10;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:#fff;border-radius:20px;padding:24px;max-width:440px;width:100%;max-height:90vh;overflow:auto}
+.modal h2{color:#123a7a;font-size:20px;margin-bottom:4px}
+.preview{display:none;max-width:100%;border-radius:12px;margin-top:10px;border:2px solid #dbe4f5}
+.x{float:right;background:none;border:0;font-size:22px;cursor:pointer;color:#5a6b8c}
+.count{font-size:13px;opacity:.9}
 </style>
 </head>
 <body>
 
-<!-- ======== ЭКРАН ВХОДА ======== -->
-<div id="auth" class="screen active">
-  <div class="header">
-    <div class="header-wrap">
-      <h1>🎓 Дневник</h1>
-      <p>Все домашние задания в одном месте</p>
-    </div>
-  </div>
-  <div class="container">
-    <div class="card" style="margin-top: -34px;">
-      <div class="auth-logo">📚</div>
-      <div class="auth-title" id="modeTitle">С возвращением!</div>
-      <div class="auth-sub" id="modeSub">Войди, чтобы увидеть свои задания</div>
-      <label>Логин</label>
-      <input id="login" placeholder="Твой логин" autocomplete="off">
+<!-- Экран входа -->
+<div id="auth">
+  <div class="card">
+    <div class="tree">&#127809;</div>
+    <h1>Дневник — Домашние задания</h1>
+    <div class="sub">Новогодняя доска для всего класса</div>
+
+    <div id="regForm" style="display:none">
+      <label>Имя (ник)</label>
+      <input id="regName" placeholder="Например, Илья" maxlength="20">
       <label>Пароль</label>
-      <input id="pass" type="password" placeholder="••••••">
-      <div class="err" id="err"></div>
-      <button class="btn-main" id="enterBtn" onclick="enter()">Войти</button>
-      <div class="link" id="modeLink" onclick="switchMode()">Нет аккаунта? Зарегистрироваться</div>
+      <input id="regPass" type="password" placeholder="От 4 символов">
+      <label>Повтори пароль</label>
+      <input id="regPass2" type="password">
+      <button class="btn" onclick="reg()">Зарегистрироваться</button>
+      <div class="link" onclick="showReg(false)">У меня уже есть аккаунт — войти</div>
     </div>
+
+    <div id="loginForm">
+      <label>Имя (ник)</label>
+      <input id="logName" placeholder="Твой ник">
+      <label>Пароль</label>
+      <input id="logPass" type="password">
+      <button class="btn" onclick="login()">Войти</button>
+      <div class="link" onclick="showReg(true)">Зарегистрироваться</div>
+    </div>
+
+    <div class="note">Не используй настоящий пароль — это учебный проект.</div>
   </div>
 </div>
 
-<!-- ======== ГЛАВНЫЙ ЭКРАН ======== -->
-<div id="main" class="screen">
-  <div class="header">
-    <div class="header-wrap">
-      <h1 id="hello">Задания</h1>
-      <p id="counter">Пока ничего не задано</p>
+<!-- Основной экран -->
+<div id="app" style="display:none">
+  <header>
+    <div class="headrow">
+      <div>
+        <div class="hello" id="hello"></div>
+        <div class="left count" id="count"></div>
+        <div class="chip">&#127809; Новогодняя доска · общая</div>
+      </div>
+      <button class="out" onclick="logout()">Выйти</button>
     </div>
+  </header>
+
+  <div class="tabs">
+    <div class="tab on" id="tabActive" onclick="setFilter('active')">Активные</div>
+    <div class="tab" id="tabDone" onclick="setFilter('done')">Сделанные</div>
+    <div class="tab" id="tabAll" onclick="setFilter('all')">Все</div>
   </div>
-  <div class="container">
-    <div class="topbar">
-      <div class="chip">👤 <span id="who"></span></div>
-      <div class="chip"><button onclick="logout()">Выйти</button></div>
-    </div>
-    <div class="filters">
-      <button id="fActive" class="on" onclick="setFilter('active')">Активные</button>
-      <button id="fDone" onclick="setFilter('done')">Сделанные</button>
-      <button id="fAll" onclick="setFilter('all')">Все</button>
-    </div>
-    <div id="list"></div>
-  </div>
-  <button class="fab" onclick="showForm()">＋ Добавить задание</button>
+
+  <div id="list"></div>
 </div>
 
-<!-- ======== ФОРМА ДОБАВЛЕНИЯ / РЕДАКТИРОВАНИЯ ======== -->
-<div id="form" class="screen">
-  <div class="header">
-    <div class="header-wrap">
-      <h1 id="formTitle">✏️ Новое задание</h1>
-      <p>Заполни — и не забудешь сделать</p>
-    </div>
-  </div>
-  <div class="container">
-    <div class="card" style="margin-top: -34px;">
-      <label>Предмет</label>
-      <input id="fSubj" placeholder="Например: Математика">
-      <label>Что задали</label>
-      <textarea id="fText" rows="3" placeholder="Например: №345, страница 78"></textarea>
-      <label>Сдать до</label>
-      <input id="fDate" type="date">
-      <button class="btn-green" onclick="saveHw()">Сохранить</button>
-      <button class="btn-gray" onclick="showMain()">Отмена</button>
-    </div>
+<button class="fab" id="fab" style="display:none" onclick="openAdd()">+ Добавить задание</button>
+
+<!-- Модалка добавления / редактирования -->
+<div class="modal-bg" id="editModal" style="display:none">
+  <div class="modal">
+    <button class="x" onclick="closeModal('editModal')">&times;</button>
+    <h2 id="editTitle">Новое задание</h2>
+    <label>Предмет</label>
+    <input id="mSubject" placeholder="Например, Математика" maxlength="40">
+    <label>Что задали</label>
+    <textarea id="mText" placeholder="Опиши задание..."></textarea>
+    <label>Когда сдать</label>
+    <input id="mDate" type="date">
+    <label>Фото (необязательно)</label>
+    <input id="mPhoto" type="file" accept="image/*">
+    <img id="mPreview" class="preview" onclick="openPhoto(this.src)">
+    <button class="btn" id="mSave" onclick="saveTask()">Сохранить</button>
   </div>
 </div>
 
+<!-- Модалка просмотра фото -->
+<div class="modal-bg" id="photoModal" style="display:none" onclick="closeModal('photoModal')">
+  <div class="modal" style="background:transparent;box-shadow:none;padding:0">
+    <img id="bigPhoto" style="max-width:100%;max-height:85vh;border-radius:14px">
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script>
-let mode = 'login';
-let filter = 'active';
-let editId = -1;
+// ============ НАСТРОЙКА БАЗЫ ДАННЫХ ============
+var DB_URL = 'https://dz-board-ilya-default-rtdb.europe-west1.firebasedatabase.app';
+firebase.initializeApp({ databaseURL: DB_URL });
+var db = firebase.database();
 
-function users() { return JSON.parse(localStorage.getItem('dz_users') || '[]'); }
-function saveUsers(u) { localStorage.setItem('dz_users', JSON.stringify(u)); }
+var all = {};          // все задания из базы: ключ -> задание
+var user = null;       // текущий ник
+var filter = 'active'; // текущая вкладка
+var editingKey = null; // какой ключ редактируем
+var currentPhoto = null;
 
-function show(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  window.scrollTo(0, 0);
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+function sha256(str){
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str))
+    .then(function(b){
+      return Array.from(new Uint8Array(b)).map(function(x){ return x.toString(16).padStart(2,'0'); }).join('');
+    });
 }
 
-function switchMode() {
-  mode = mode === 'login' ? 'register' : 'login';
-  document.getElementById('modeTitle').textContent =
-    mode === 'login' ? 'С возвращением!' : 'Создай аккаунт';
-  document.getElementById('modeSub').textContent =
-    mode === 'login' ? 'Войди, чтобы увидеть свои задания' : 'Придумай логин и пароль';
-  document.getElementById('enterBtn').textContent =
-    mode === 'login' ? 'Войти' : 'Зарегистрироваться';
-  document.getElementById('modeLink').textContent =
-    mode === 'login' ? 'Нет аккаунта? Зарегистрироваться' : 'Уже есть аккаунт? Войти';
-  document.getElementById('err').textContent = '';
+// ============ ВХОД И РЕГИСТРАЦИЯ ============
+function showReg(show){
+  $('regForm').style.display = show ? 'block' : 'none';
+  $('loginForm').style.display = show ? 'none' : 'block';
 }
 
-function enter() {
-  const l = document.getElementById('login').value.trim();
-  const p = document.getElementById('pass').value;
-  const err = document.getElementById('err');
-  if (!l || !p) { err.textContent = 'Заполни оба поля'; return; }
-  const all = users();
-  const found = all.find(u => u.login === l);
-  if (mode === 'register') {
-    if (found) { err.textContent = 'Такой логин уже занят'; return; }
-    all.push({ login: l, pass: p });
-    saveUsers(all);
-  } else {
-    if (!found || found.pass !== p) { err.textContent = 'Неверный логин или пароль'; return; }
-  }
-  localStorage.setItem('dz_current', l);
-  showMain();
-}
-
-function logout() { localStorage.removeItem('dz_current'); location.reload(); }
-
-function hwKey() { return 'dz_hw_' + localStorage.getItem('dz_current'); }
-function getHw() { return JSON.parse(localStorage.getItem(hwKey()) || '[]'); }
-function setHw(a) { localStorage.setItem(hwKey(), JSON.stringify(a)); }
-
-function esc(s) {
-  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-
-function showForm() {
-  editId = -1;
-  document.getElementById('formTitle').textContent = '✏️ Новое задание';
-  document.getElementById('fSubj').value = '';
-  document.getElementById('fText').value = '';
-  document.getElementById('fDate').value = '';
-  show('form');
-}
-
-function openEdit(i) {
-  const a = getHw();
-  const h = a[i];
-  editId = i;
-  document.getElementById('formTitle').textContent = '✏️ Редактирование';
-  document.getElementById('fSubj').value = h.subject;
-  document.getElementById('fText').value = h.text;
-  document.getElementById('fDate').value = h.date;
-  show('form');
-}
-
-function setFilter(f) {
-  filter = f;
-  ['active','done','all'].forEach(x => {
-    document.getElementById('f' + x[0].toUpperCase() + x.slice(1)).classList.toggle('on', x === f);
+function reg(){
+  var n = $('regName').value.trim();
+  var p = $('regPass').value;
+  if(n.length < 2) return alert('Ник от 2 символов');
+  if(p.length < 4) return alert('Пароль от 4 символов');
+  if(p !== $('regPass2').value) return alert('Пароли не совпадают');
+  sha256(p).then(function(h){
+    db.ref('users/' + n).once('value').then(function(s){
+      if(s.exists()){
+        alert('Такой ник уже занят, придумай другой');
+      } else {
+        db.ref('users/' + n).set({ hash: h, created: Date.now() }).then(function(){ enter(n); })
+          .catch(function(){ alert('Нет связи с базой. Проверь интернет.'); });
+      }
+    }).catch(function(){ alert('Нет связи с базой. Проверь интернет.'); });
   });
-  render();
 }
 
-function saveHw() {
-  const s = document.getElementById('fSubj').value.trim();
-  const t = document.getElementById('fText').value.trim();
-  const d = document.getElementById('fDate').value;
-  if (!s || !d) { alert('Заполни предмет и дату'); return; }
-  const a = getHw();
-  if (editId >= 0) {
-    a[editId] = { subject: s, text: t, date: d, done: a[editId].done };
-  } else {
-    a.push({ subject: s, text: t, date: d, done: false });
-  }
-  setHw(a);
-  showMain();
+function login(){
+  var n = $('logName').value.trim();
+  var p = $('logPass').value;
+  if(!n || !p) return alert('Заполни оба поля');
+  sha256(p).then(function(h){
+    db.ref('users/' + n).once('value').then(function(s){
+      if(s.exists() && s.val() && s.val().hash === h){
+        enter(n);
+      } else {
+        alert('Неверный ник или пароль');
+      }
+    }).catch(function(){ alert('Нет связи с базой. Проверь интернет.'); });
+  });
 }
 
-function delHw(i) {
-  if (!confirm('Удалить это задание?')) return;
-  const a = getHw();
-  a.splice(i, 1);
-  setHw(a);
-  render();
+function enter(n){
+  user = n;
+  localStorage.setItem('dz_current', n);
+  $('auth').style.display = 'none';
+  $('app').style.display = 'block';
+  $('fab').style.display = 'block';
+  renderHeader();
 }
 
-function toggleDone(i) { const a = getHw(); a[i].done = !a[i].done; setHw(a); render(); }
+function logout(){
+  user = null;
+  localStorage.removeItem('dz_current');
+  $('app').style.display = 'none';
+  $('fab').style.display = 'none';
+  $('auth').style.display = 'flex';
+  showReg(false);
+  $('logPass').value = '';
+}
 
-function dateClass(d) {
-  const today = new Date(); today.setHours(0,0,0,0);
-  const dd = new Date(d + 'T00:00:00');
-  const diff = Math.floor((dd - today) / 86400000);
-  if (diff < 0) return 'over';
-  if (diff <= 2) return 'soon';
+function renderHeader(){
+  $('hello').textContent = 'Привет, ' + user + '!';
+}
+
+// ============ ЗАДАНИЯ ============
+db.ref('tasks').on('value', function(snap){
+  all = snap.val() || {};
+  if(user){ renderList(); updateCount(); }
+});
+
+function setFilter(f){
+  filter = f;
+  ['active','done','all'].forEach(function(x){
+    $('tab' + x.charAt(0).toUpperCase() + x.slice(1)).classList.toggle('on', x === f);
+  });
+  renderList();
+}
+
+function updateCount(){
+  var n = 0;
+  Object.keys(all).forEach(function(k){ if(!all[k].done) n++; });
+  $('count').textContent = 'Осталось заданий: ' + n;
+}
+
+function dateWord(d){
+  if(!d) return '';
+  var t = new Date(); t.setHours(0,0,0,0);
+  var dt = new Date(d); dt.setHours(0,0,0,0);
+  var diff = Math.round((dt - t) / 86400000);
+  if(diff < 0) return 'просрочено';
+  if(diff === 0) return 'сегодня';
+  if(diff === 1) return 'завтра';
+  return 'через ' + diff + ' дн.';
+}
+
+function dateClass(d){
+  if(!d) return '';
+  var t = new Date(); t.setHours(0,0,0,0);
+  var dt = new Date(d); dt.setHours(0,0,0,0);
+  var diff = Math.round((dt - t) / 86400000);
+  if(diff < 0) return 'late';
+  if(diff <= 1) return 'soon';
   return '';
 }
 
-function dateWord(d) {
-  const diff = Math.floor((new Date(d + 'T00:00:00') - new Date().setHours(0,0,0,0)) / 86400000);
-  if (diff < 0) return 'просрочено';
-  if (diff === 0) return 'сегодня!';
-  if (diff === 1) return 'завтра';
-  if (diff < 5) return 'через ' + diff + ' дня';
-  return 'через ' + diff + ' дней';
-}
+function renderList(){
+  var box = $('list');
+  var keys = Object.keys(all).filter(function(k){
+    var h = all[k];
+    if(!h) return false;
+    if(filter === 'active') return !h.done;
+    if(filter === 'done') return !!h.done;
+    return true;
+  }).sort(function(a,b){
+    var da = all[a].date || '9999', db2 = all[b].date || '9999';
+    return da < db2 ? -1 : (da > db2 ? 1 : 0);
+  });
 
-function showMain() { show('main'); render(); }
-
-function render() {
-  const name = localStorage.getItem('dz_current');
-  document.getElementById('who').textContent = name;
-  document.getElementById('hello').textContent = 'Привет, ' + name + '!';
-
-  const all = getHw().sort((x, y) => x.date.localeCompare(y.date));
-  const notDone = all.filter(h => !h.done).length;
-  document.getElementById('counter').textContent =
-    all.length === 0 ? 'Пока ничего не задано' :
-    notDone === 0 ? 'Всё сделано, молодец! 🎉' :
-    notDone === 1 ? 'Осталось заданий: 1' :
-    'Осталось заданий: ' + notDone;
-
-  let list = all;
-  if (filter === 'active') list = all.filter(h => !h.done);
-  if (filter === 'done')   list = all.filter(h => h.done);
-
-  const box = document.getElementById('list');
-  if (list.length === 0) {
-    const msg = filter === 'done' ? 'Пока нет выполненных заданий' :
-                filter === 'active' && all.length > 0 ? 'Всё сделано! 🎉' :
-                'Заданий нет!<br>Нажми «＋ Добавить задание»';
-    box.innerHTML = '<div class="empty"><div class="big">🌤</div>' + msg + '</div>';
+  if(keys.length === 0){
+    var msg = filter === 'done' ? 'Пока нет выполненных заданий' :
+              (filter === 'active' && Object.keys(all).length > 0 ? 'Всё сделано! &#127877;' :
+              'Заданий нет!<br>Нажми + Добавить задание');
+    box.innerHTML = '<div class="empty"><div class="big">&#127877;</div>' + msg + '</div>';
     return;
   }
-  box.innerHTML = list.map(h => {
-    const i = all.indexOf(h);
-    return '<div class="hw ' + (h.done ? 'done' : '') + '">'
-      + '<div class="info">'
-      + '<div class="subj">' + esc(h.subject) + '</div>'
-      + '<div class="date ' + dateClass(h.date) + '">📅 ' + h.date + ' · ' + dateWord(h.date) + '</div>'
-      + '<div class="txt">' + esc(h.text) + '</div>'
-      + '</div>'
-      + '<div class="acts">'
-      + '<button class="ok" onclick="toggleDone(' + i + ')">' + (h.done ? '↩' : '✔') + '</button>'
-      + '<button onclick="openEdit(' + i + ')">✏️</button>'
-      + '<button onclick="delHw(' + i + ')">🗑</button>'
-      + '</div>'
-      + '</div>';
+
+  box.innerHTML = keys.map(function(k){
+    var h = all[k];
+    return '<div class="hw' + (h.done ? ' done' : '') + '">' +
+      '<div class="info">' +
+        '<div class="subj">' + esc(h.subject) + '</div>' +
+        '<div class="date ' + dateClass(h.date) + '">&#128197; ' + esc(h.date) + ' · ' + dateWord(h.date) + '</div>' +
+        '<div class="txt">' + esc(h.text) + '</div>' +
+        (h.photo ? '<img class="photo-thumb" src="' + h.photo + '" onclick="openPhoto(this.src)">' : '') +
+      '</div>' +
+      '<div class="acts">' +
+        '<button onclick="toggleDone(\'' + k + '\')">' + (h.done ? '&#8634;' : '&#10003;') + '</button>' +
+        '<button onclick="openEdit(\'' + k + '\')">&#9999;&#65039;</button>' +
+        '<button onclick="delTask(\'' + k + '\')">&#128465;&#65039;</button>' +
+      '</div>' +
+    '</div>';
   }).join('');
 }
 
-if (localStorage.getItem('dz_current')) showMain();
- var DB_URL = 'https://dz-board-ilya-default-rtdb.europe-west1.firebasedatabase.app';
+function openAdd(){
+  editingKey = null;
+  $('editTitle').textContent = 'Новое задание';
+  $('mSubject').value = '';
+  $('mText').value = '';
+  var t = new Date(); t.setDate(t.getDate() + 1);
+  $('mDate').value = t.toISOString().slice(0,10);
+  currentPhoto = null;
+  $('mPreview').style.display = 'none';
+  $('mPhoto').value = '';
+  $('editModal').style.display = 'flex';
+}
+
+function openEdit(k){
+  var h = all[k];
+  if(!h) return;
+  editingKey = k;
+  $('editTitle').textContent = 'Редактировать';
+  $('mSubject').value = h.subject || '';
+  $('mText').value = h.text || '';
+  $('mDate').value = h.date || '';
+  currentPhoto = h.photo || null;
+  if(currentPhoto){ $('mPreview').src = currentPhoto; $('mPreview').style.display = 'block'; }
+  else { $('mPreview').style.display = 'none'; }
+  $('mPhoto').value = '';
+  $('editModal').style.display = 'flex';
+}
+
+function closeModal(id){ $(id).style.display = 'none'; }
+
+function saveTask(){
+  var subj = $('mSubject').value.trim();
+  var txt = $('mText').value.trim();
+  var d = $('mDate').value;
+  if(!subj || !txt) return alert('Заполни предмет и задание');
+  var data = { subject: subj, text: txt, date: d, done: false, photo: currentPhoto || '' };
+  if(editingKey){
+    data.done = all[editingKey] ? all[editingKey].done : false;
+    db.ref('tasks/' + editingKey).update(data).catch(function(){ alert('Нет связи с базой'); });
+  } else {
+    db.ref('tasks').push(data).catch(function(){ alert('Нет связи с базой'); });
+  }
+  closeModal('editModal');
+}
+
+function toggleDone(k){
+  var h = all[k];
+  if(!h) return;
+  db.ref('tasks/' + k).update({ done: !h.done });
+}
+
+function delTask(k){
+  if(!confirm('Удалить задание? Удалится для всех.')) return;
+  db.ref('tasks/' + k).remove();
+}
+
+// ============ ФОТО ============
+$('mPhoto').addEventListener('change', function(e){
+  var f = e.target.files[0];
+  if(!f) return;
+  var fr = new FileReader();
+  fr.onload = function(ev){
+    var img = new Image();
+    img.onload = function(){
+      var max = 1000;
+      var w = img.width, h = img.height;
+      if(w > max || h > max){
+        var k = max / Math.max(w, h);
+        w = Math.round(w * k); h = Math.round(h * k);
+      }
+      var c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      currentPhoto = c.toDataURL('image/jpeg', 0.7);
+      $('mPreview').src = currentPhoto;
+      $('mPreview').style.display = 'block';
+    };
+    img.src = ev.target.result;
+  };
+  fr.readAsDataURL(f);
+});
+
+function openPhoto(src){
+  $('bigPhoto').src = src;
+  $('photoModal').style.display = 'flex';
+}
+
+// ============ СНЕГ ============
+(function(){
+  var names = ['&#10052;&#65039;','&#10052;','&#10059;'];
+  for(var i = 0; i < 40; i++){
+    var s = document.createElement('div');
+    s.className = 'snow';
+    s.innerHTML = names[i % 3];
+    s.style.left = (Math.random() * 100) + 'vw';
+    s.style.fontSize = (8 + Math.random() * 14) + 'px';
+    s.style.animationDuration = (6 + Math.random() * 10) + 's';
+    s.style.animationDelay = (-Math.random() * 12) + 's';
+    document.body.appendChild(s);
+  }
+})();
+
+// ============ СТАРТ ============
+if(localStorage.getItem('dz_current')){
+  enter(localStorage.getItem('dz_current'));
+}
 </script>
 </body>
 </html>
