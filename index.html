@@ -10,8 +10,6 @@
     font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
     background: #f0f2f8; color: #1e2330; min-height: 100vh;
   }
-
-  /* ===== ШАПКА ===== */
   .header {
     background: linear-gradient(135deg, #4f46e5, #7c3aed);
     color: #fff; padding: 28px 20px 60px;
@@ -21,11 +19,259 @@
   .header p  { opacity: .85; margin-top: 4px; font-size: 14px; }
   .container { max-width: 480px; margin: 0 auto; padding: 0 16px 90px; }
   .header-wrap { max-width: 480px; margin: 0 auto; padding: 0 16px; }
-
-  /* ===== КАРТОЧКИ ===== */
   .card {
     background: #fff; border-radius: 16px; padding: 20px;
     box-shadow: 0 4px 16px rgba(30, 35, 48, .07);
     animation: pop .25s ease;
   }
-  @keyframes pop { from { opacity: 0; transform: translateY(8px);
+  @keyframes pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; } }
+  label { display: block; font-size: 13px; font-weight: 600; color: #5a6172;
+          margin: 14px 0 6px; text-transform: uppercase; letter-spacing: .4px; }
+  input, textarea {
+    width: 100%; padding: 13px 14px; border: 1.5px solid #e2e6ef;
+    border-radius: 12px; font-size: 16px; background: #f8f9fc;
+    transition: border .2s; font-family: inherit;
+  }
+  input:focus, textarea:focus { outline: none; border-color: #4f46e5; background: #fff; }
+  button { border: 0; border-radius: 12px; font-size: 16px; font-weight: 600;
+           cursor: pointer; font-family: inherit; transition: transform .1s, opacity .2s; }
+  button:active { transform: scale(.97); }
+  .btn-main  { width: 100%; padding: 14px; margin-top: 18px;
+               background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; }
+  .btn-green { width: 100%; padding: 14px; margin-top: 18px;
+               background: linear-gradient(135deg, #059669, #10b981); color: #fff; }
+  .btn-gray  { width: 100%; padding: 13px; margin-top: 10px; background: #eef1f7; color: #444; }
+  .err { color: #e11d48; font-size: 14px; min-height: 18px; margin-top: 6px; }
+  .topbar { display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 16px; margin-top: -36px; }
+  .chip {
+    background: #fff; border-radius: 999px; padding: 8px 16px;
+    font-size: 14px; font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,.08);
+  }
+  .chip button { background: none; padding: 0; font-size: 14px; color: #e11d48; }
+  .hw {
+    background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 12px;
+    display: flex; gap: 12px; align-items: flex-start;
+    box-shadow: 0 2px 10px rgba(30,35,48,.06);
+    animation: pop .25s ease;
+    border-left: 4px solid #4f46e5;
+  }
+  .hw .info { flex: 1; min-width: 0; }
+  .hw .subj { font-weight: 700; font-size: 16px; }
+  .hw .date {
+    display: inline-block; font-size: 12.5px; font-weight: 600;
+    background: #eef2ff; color: #4f46e5;
+    padding: 3px 10px; border-radius: 999px; margin: 6px 0 4px;
+  }
+  .hw .date.soon { background: #fef3c7; color: #b45309; }
+  .hw .date.over { background: #ffe4e6; color: #be123c; }
+  .hw .txt { font-size: 14.5px; color: #4b5563; }
+  .hw.done { opacity: .55; border-left-color: #c7cad1; }
+  .hw.done .subj, .hw.done .txt { text-decoration: line-through; }
+  .acts { display: flex; flex-direction: column; gap: 6px; }
+  .acts button {
+    width: 36px; height: 36px; border-radius: 10px; font-size: 16px;
+    background: #f0f2f8; display: flex; align-items: center; justify-content: center;
+  }
+  .acts .ok { background: #e7f8f0; }
+  .empty { text-align: center; color: #9aa1b2; padding: 40px 20px; }
+  .empty .big { font-size: 44px; margin-bottom: 10px; }
+  .fab {
+    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+    width: calc(100% - 32px); max-width: 448px; padding: 16px;
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    color: #fff; font-size: 16px; font-weight: 700;
+    box-shadow: 0 8px 24px rgba(79, 70, 229, .4);
+    border-radius: 16px; z-index: 5;
+  }
+  .fab:active { transform: translateX(-50%) scale(.97); }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .auth-logo { text-align: center; font-size: 52px; margin-bottom: 8px; }
+  .auth-title { text-align: center; font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .auth-sub { text-align: center; color: #7a8199; font-size: 14px; margin-bottom: 14px; }
+  .link { text-align: center; margin-top: 14px; color: #4f46e5; font-weight: 600;
+          font-size: 14px; cursor: pointer; }
+  h2.screen-title { font-size: 20px; font-weight: 700; margin: 4px 0 14px; }
+</style>
+</head>
+<body>
+
+<div id="auth" class="screen active">
+  <div class="header">
+    <div class="header-wrap">
+      <h1>🎓 ДЗ Доска</h1>
+      <p>Все домашки в одном месте</p>
+    </div>
+  </div>
+  <div class="container">
+    <div class="card" style="margin-top: -36px;">
+      <div class="auth-logo">📚</div>
+      <div class="auth-title" id="modeTitle">С возвращением!</div>
+      <div class="auth-sub" id="modeSub">Войди, чтобы увидеть свои домашки</div>
+      <label>Логин</label>
+      <input id="login" placeholder="Твой логин" autocomplete="off">
+      <label>Пароль</label>
+      <input id="pass" type="password" placeholder="••••••">
+      <div class="err" id="err"></div>
+      <button class="btn-main" id="enterBtn" onclick="enter()">Войти</button>
+      <div class="link" id="modeLink" onclick="switchMode()">Нет аккаунта? Зарегистрироваться</div>
+    </div>
+  </div>
+</div>
+
+<div id="main" class="screen">
+  <div class="header">
+    <div class="header-wrap">
+      <h1 id="hello">Домашки</h1>
+      <p id="counter">Пока ничего не задано</p>
+    </div>
+  </div>
+  <div class="container">
+    <div class="topbar">
+      <div class="chip">👤 <span id="who"></span></div>
+      <div class="chip"><button onclick="logout()">Выйти</button></div>
+    </div>
+    <div id="list"></div>
+  </div>
+  <button class="fab" onclick="showForm()">＋ Добавить домашку</button>
+</div>
+
+<div id="form" class="screen">
+  <div class="header">
+    <div class="header-wrap">
+      <h1>✏️ Новая домашка</h1>
+      <p>Заполни — и не забудешь сделать</p>
+    </div>
+  </div>
+  <div class="container">
+    <div class="card" style="margin-top: -36px;">
+      <label>Предмет</label>
+      <input id="fSubj" placeholder="Например: Математика">
+      <label>Что задали</label>
+      <textarea id="fText" rows="3" placeholder="Например: №345, стр. 78"></textarea>
+      <label>Сдать до</label>
+      <input id="fDate" type="date">
+      <button class="btn-green" onclick="saveHw()">Сохранить</button>
+      <button class="btn-gray" onclick="showMain()">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let mode = 'login';
+
+function users() { return JSON.parse(localStorage.getItem('dz_users') || ''); }
+function saveUsers(u) { localStorage.setItem('dz_users', JSON.stringify(u)); }
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function switchMode() {
+  mode = mode === 'login' ? 'register' : 'login';
+  document.getElementById('modeTitle').textContent =
+    mode === 'login' ? 'С возвращением!' : 'Создай аккаунт';
+  document.getElementById('modeSub').textContent =
+    mode === 'login' ? 'Войди, чтобы увидеть свои домашки' : 'Придумай логин и пароль';
+  document.getElementById('enterBtn').textContent =
+    mode === 'login' ? 'Войти' : 'Зарегистрироваться';
+  document.getElementById('modeLink').textContent =
+    mode === 'login' ? 'Нет аккаунта? Зарегистрироваться' : 'Уже есть аккаунт? Войти';
+  document.getElementById('err').textContent = '';
+}
+
+function enter() {
+  const l = document.getElementById('login').value.trim();
+  const p = document.getElementById('pass').value;
+  const err = document.getElementById('err');
+  if (!l || !p) { err.textContent = 'Заполни оба поля'; return; }
+  const all = users();
+  const found = all.find(u => u.login === l);
+  if (mode === 'register') {
+    if (found) { err.textContent = 'Такой логин уже занят'; return; }
+    all.push({ login: l, pass: p });
+    saveUsers(all);
+  } else {
+    if (!found || found.pass !== p) { err.textContent = 'Неверный логин или пароль'; return; }
+  }
+  localStorage.setItem('dz_current', l);
+  showMain();
+}
+
+function logout() { localStorage.removeItem('dz_current'); location.reload(); }
+
+function hwKey() { return 'dz_hw_' + localStorage.getItem('dz_current'); }
+function getHw() { return JSON.parse(localStorage.getItem(hwKey()) || ''); }
+function setHw(a) { localStorage.setItem(hwKey(), JSON.stringify(a)); }
+
+function showForm() { show('form'); document.getElementById('fDate').value = ''; }
+function showMain() { show('main'); render(); }
+
+function saveHw() {
+  const s = document.getElementById('fSubj').value.trim();
+  const t = document.getElementById('fText').value.trim();
+  const d = document.getElementById('fDate').value;
+  if (!s || !d) { alert('Заполни предмет и дату'); return; }
+  const a = getHw();
+  a.push({ subject: s, text: t, date: d, done: false });
+  setHw(a);
+  showMain();
+}
+
+function toggleDone(i) { const a = getHw(); a[i].done = !a[i].done; setHw(a); render(); }
+function delHw(i) { const a = getHw(); a.splice(i, 1); setHw(a); render(); }
+
+function dateClass(d) {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const dd = new Date(d + 'T00:00:00');
+  const diff = Math.floor((dd - today) / 86400000);
+  if (diff < 0) return 'over';
+  if (diff <= 2) return 'soon';
+  return '';
+}
+
+function dateWord(d) {
+  const diff = Math.floor((new Date(d + 'T00:00:00') - new Date().setHours(0,0,0,0)) / 86400000);
+  if (diff < 0) return 'просрочено';
+  if (diff === 0) return 'сегодня!';
+  if (diff === 1) return 'завтра';
+  return 'через ' + diff + ' дн.';
+}
+
+function render() {
+  document.getElementById('who').textContent = localStorage.getItem('dz_current');
+  const a = getHw().sort((x, y) => x.date.localeCompare(y.date));
+  const list = document.getElementById('list');
+
+  const notDone = a.filter(h => !h.done).length;
+  document.getElementById('counter').textContent =
+    notDone === 0 ? 'Всё сделано, молодец! 🎉' :
+    notDone === 1 ? 'Осталась 1 домашка' :
+    'Осталось домашек: ' + notDone;
+  document.getElementById('hello').textContent = 'Привет, ' + localStorage.getItem('dz_current') + '!';
+
+  if (a.length === 0) {
+    list.innerHTML = '<div class="empty"><div class="big">🌤</div>Домашек нет!<br>Нажми «＋ Добавить домашку»</div>';
+    return;
+  }
+  list.innerHTML = a.map((h, i) => `
+    <div class="hw \${h.done ? 'done' : ''}">
+      <div class="info">
+        <div class="subj">\${h.subject}</div>
+        <div class="date ${dateClass(h.date)}">📅 ${h.date} · \${dateWord(h.date)}</div>
+        <div class="txt">\${h.text || ''}</div>
+      </div>
+      <div class="acts">
+        <button class="ok" onclick="toggleDone(${i})">${h.done ? '↩' : '✔'}</button>
+        <button onclick="delHw(\${i})">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+if (localStorage.getItem('dz_current')) showMain();
+</script>
+</body>
+</html>
