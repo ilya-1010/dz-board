@@ -3,28 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ДЗ Доска</title>
+<title>Дневник — Домашние задания</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
     font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
     background: #f0f2f8; color: #1e2330; min-height: 100vh;
   }
+
+  /* ===== ШАПКА ===== */
   .header {
     background: linear-gradient(135deg, #4f46e5, #7c3aed);
-    color: #fff; padding: 28px 20px 60px;
+    color: #fff; padding: 26px 20px 58px;
     border-radius: 0 0 24px 24px;
   }
-  .header h1 { font-size: 26px; font-weight: 700; }
+  .header h1 { font-size: 25px; font-weight: 700; }
   .header p  { opacity: .85; margin-top: 4px; font-size: 14px; }
-  .container { max-width: 480px; margin: 0 auto; padding: 0 16px 90px; }
+  .container { max-width: 480px; margin: 0 auto; padding: 0 16px 100px; }
   .header-wrap { max-width: 480px; margin: 0 auto; padding: 0 16px; }
+
+  /* ===== КАРТОЧКИ ===== */
   .card {
     background: #fff; border-radius: 16px; padding: 20px;
     box-shadow: 0 4px 16px rgba(30, 35, 48, .07);
     animation: pop .25s ease;
   }
   @keyframes pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; } }
+
+  /* ===== ФОРМЫ ===== */
   label { display: block; font-size: 13px; font-weight: 600; color: #5a6172;
           margin: 14px 0 6px; text-transform: uppercase; letter-spacing: .4px; }
   input, textarea {
@@ -33,8 +39,10 @@
     transition: border .2s; font-family: inherit;
   }
   input:focus, textarea:focus { outline: none; border-color: #4f46e5; background: #fff; }
+
+  /* ===== КНОПКИ ===== */
   button { border: 0; border-radius: 12px; font-size: 16px; font-weight: 600;
-           cursor: pointer; font-family: inherit; transition: transform .1s, opacity .2s; }
+           cursor: pointer; font-family: inherit; transition: transform .1s; }
   button:active { transform: scale(.97); }
   .btn-main  { width: 100%; padding: 14px; margin-top: 18px;
                background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; }
@@ -42,13 +50,25 @@
                background: linear-gradient(135deg, #059669, #10b981); color: #fff; }
   .btn-gray  { width: 100%; padding: 13px; margin-top: 10px; background: #eef1f7; color: #444; }
   .err { color: #e11d48; font-size: 14px; min-height: 18px; margin-top: 6px; }
+
+  /* ===== ПАНЕЛЬ ПОЛЬЗОВАТЕЛЯ ===== */
   .topbar { display: flex; justify-content: space-between; align-items: center;
-            margin-bottom: 16px; margin-top: -36px; }
+            margin-bottom: 14px; margin-top: -34px; }
   .chip {
     background: #fff; border-radius: 999px; padding: 8px 16px;
     font-size: 14px; font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,.08);
   }
   .chip button { background: none; padding: 0; font-size: 14px; color: #e11d48; }
+
+  /* ===== ФИЛЬТРЫ ===== */
+  .filters { display: flex; gap: 8px; margin-bottom: 14px; }
+  .filters button {
+    flex: 1; padding: 9px 4px; font-size: 13.5px; border-radius: 999px;
+    background: #e8ebf3; color: #555;
+  }
+  .filters button.on { background: #4f46e5; color: #fff; }
+
+  /* ===== КАРТОЧКИ ЗАДАНИЙ ===== */
   .hw {
     background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 12px;
     display: flex; gap: 12px; align-items: flex-start;
@@ -70,12 +90,14 @@
   .hw.done .subj, .hw.done .txt { text-decoration: line-through; }
   .acts { display: flex; flex-direction: column; gap: 6px; }
   .acts button {
-    width: 36px; height: 36px; border-radius: 10px; font-size: 16px;
+    width: 36px; height: 36px; border-radius: 10px; font-size: 15px;
     background: #f0f2f8; display: flex; align-items: center; justify-content: center;
   }
   .acts .ok { background: #e7f8f0; }
   .empty { text-align: center; color: #9aa1b2; padding: 40px 20px; }
   .empty .big { font-size: 44px; margin-bottom: 10px; }
+
+  /* ===== БОЛЬШАЯ КНОПКА ВНИЗУ ===== */
   .fab {
     position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
     width: calc(100% - 32px); max-width: 448px; padding: 16px;
@@ -85,6 +107,8 @@
     border-radius: 16px; z-index: 5;
   }
   .fab:active { transform: translateX(-50%) scale(.97); }
+
+  /* ===== ЭКРАНЫ ===== */
   .screen { display: none; }
   .screen.active { display: block; }
   .auth-logo { text-align: center; font-size: 52px; margin-bottom: 8px; }
@@ -92,23 +116,23 @@
   .auth-sub { text-align: center; color: #7a8199; font-size: 14px; margin-bottom: 14px; }
   .link { text-align: center; margin-top: 14px; color: #4f46e5; font-weight: 600;
           font-size: 14px; cursor: pointer; }
-  h2.screen-title { font-size: 20px; font-weight: 700; margin: 4px 0 14px; }
 </style>
 </head>
 <body>
 
+<!-- ======== ЭКРАН ВХОДА ======== -->
 <div id="auth" class="screen active">
   <div class="header">
     <div class="header-wrap">
-      <h1>🎓 ДЗ Доска</h1>
-      <p>Все домашки в одном месте</p>
+      <h1>🎓 Дневник</h1>
+      <p>Все домашние задания в одном месте</p>
     </div>
   </div>
   <div class="container">
-    <div class="card" style="margin-top: -36px;">
+    <div class="card" style="margin-top: -34px;">
       <div class="auth-logo">📚</div>
       <div class="auth-title" id="modeTitle">С возвращением!</div>
-      <div class="auth-sub" id="modeSub">Войди, чтобы увидеть свои домашки</div>
+      <div class="auth-sub" id="modeSub">Войди, чтобы увидеть свои задания</div>
       <label>Логин</label>
       <input id="login" placeholder="Твой логин" autocomplete="off">
       <label>Пароль</label>
@@ -120,10 +144,11 @@
   </div>
 </div>
 
+<!-- ======== ГЛАВНЫЙ ЭКРАН ======== -->
 <div id="main" class="screen">
   <div class="header">
     <div class="header-wrap">
-      <h1 id="hello">Домашки</h1>
+      <h1 id="hello">Задания</h1>
       <p id="counter">Пока ничего не задано</p>
     </div>
   </div>
@@ -132,24 +157,30 @@
       <div class="chip">👤 <span id="who"></span></div>
       <div class="chip"><button onclick="logout()">Выйти</button></div>
     </div>
+    <div class="filters">
+      <button id="fActive" class="on" onclick="setFilter('active')">Активные</button>
+      <button id="fDone" onclick="setFilter('done')">Сделанные</button>
+      <button id="fAll" onclick="setFilter('all')">Все</button>
+    </div>
     <div id="list"></div>
   </div>
-  <button class="fab" onclick="showForm()">＋ Добавить домашку</button>
+  <button class="fab" onclick="showForm()">＋ Добавить задание</button>
 </div>
 
+<!-- ======== ФОРМА ДОБАВЛЕНИЯ / РЕДАКТИРОВАНИЯ ======== -->
 <div id="form" class="screen">
   <div class="header">
     <div class="header-wrap">
-      <h1>✏️ Новая домашка</h1>
+      <h1 id="formTitle">✏️ Новое задание</h1>
       <p>Заполни — и не забудешь сделать</p>
     </div>
   </div>
   <div class="container">
-    <div class="card" style="margin-top: -36px;">
+    <div class="card" style="margin-top: -34px;">
       <label>Предмет</label>
       <input id="fSubj" placeholder="Например: Математика">
       <label>Что задали</label>
-      <textarea id="fText" rows="3" placeholder="Например: №345, стр. 78"></textarea>
+      <textarea id="fText" rows="3" placeholder="Например: №345, страница 78"></textarea>
       <label>Сдать до</label>
       <input id="fDate" type="date">
       <button class="btn-green" onclick="saveHw()">Сохранить</button>
@@ -160,8 +191,10 @@
 
 <script>
 let mode = 'login';
+let filter = 'active';
+let editId = -1;
 
-function users() { return JSON.parse(localStorage.getItem('dz_users') || ''); }
+function users() { return JSON.parse(localStorage.getItem('dz_users') || '[]'); }
 function saveUsers(u) { localStorage.setItem('dz_users', JSON.stringify(u)); }
 
 function show(id) {
@@ -175,7 +208,7 @@ function switchMode() {
   document.getElementById('modeTitle').textContent =
     mode === 'login' ? 'С возвращением!' : 'Создай аккаунт';
   document.getElementById('modeSub').textContent =
-    mode === 'login' ? 'Войди, чтобы увидеть свои домашки' : 'Придумай логин и пароль';
+    mode === 'login' ? 'Войди, чтобы увидеть свои задания' : 'Придумай логин и пароль';
   document.getElementById('enterBtn').textContent =
     mode === 'login' ? 'Войти' : 'Зарегистрироваться';
   document.getElementById('modeLink').textContent =
@@ -204,11 +237,40 @@ function enter() {
 function logout() { localStorage.removeItem('dz_current'); location.reload(); }
 
 function hwKey() { return 'dz_hw_' + localStorage.getItem('dz_current'); }
-function getHw() { return JSON.parse(localStorage.getItem(hwKey()) || ''); }
+function getHw() { return JSON.parse(localStorage.getItem(hwKey()) || '[]'); }
 function setHw(a) { localStorage.setItem(hwKey(), JSON.stringify(a)); }
 
-function showForm() { show('form'); document.getElementById('fDate').value = ''; }
-function showMain() { show('main'); render(); }
+function esc(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function showForm() {
+  editId = -1;
+  document.getElementById('formTitle').textContent = '✏️ Новое задание';
+  document.getElementById('fSubj').value = '';
+  document.getElementById('fText').value = '';
+  document.getElementById('fDate').value = '';
+  show('form');
+}
+
+function openEdit(i) {
+  const a = getHw();
+  const h = a[i];
+  editId = i;
+  document.getElementById('formTitle').textContent = '✏️ Редактирование';
+  document.getElementById('fSubj').value = h.subject;
+  document.getElementById('fText').value = h.text;
+  document.getElementById('fDate').value = h.date;
+  show('form');
+}
+
+function setFilter(f) {
+  filter = f;
+  ['active','done','all'].forEach(x => {
+    document.getElementById('f' + x[0].toUpperCase() + x.slice(1)).classList.toggle('on', x === f);
+  });
+  render();
+}
 
 function saveHw() {
   const s = document.getElementById('fSubj').value.trim();
@@ -216,13 +278,24 @@ function saveHw() {
   const d = document.getElementById('fDate').value;
   if (!s || !d) { alert('Заполни предмет и дату'); return; }
   const a = getHw();
-  a.push({ subject: s, text: t, date: d, done: false });
+  if (editId >= 0) {
+    a[editId] = { subject: s, text: t, date: d, done: a[editId].done };
+  } else {
+    a.push({ subject: s, text: t, date: d, done: false });
+  }
   setHw(a);
   showMain();
 }
 
+function delHw(i) {
+  if (!confirm('Удалить это задание?')) return;
+  const a = getHw();
+  a.splice(i, 1);
+  setHw(a);
+  render();
+}
+
 function toggleDone(i) { const a = getHw(); a[i].done = !a[i].done; setHw(a); render(); }
-function delHw(i) { const a = getHw(); a.splice(i, 1); setHw(a); render(); }
 
 function dateClass(d) {
   const today = new Date(); today.setHours(0,0,0,0);
@@ -238,37 +311,52 @@ function dateWord(d) {
   if (diff < 0) return 'просрочено';
   if (diff === 0) return 'сегодня!';
   if (diff === 1) return 'завтра';
-  return 'через ' + diff + ' дн.';
+  if (diff < 5) return 'через ' + diff + ' дня';
+  return 'через ' + diff + ' дней';
 }
 
+function showMain() { show('main'); render(); }
+
 function render() {
-  document.getElementById('who').textContent = localStorage.getItem('dz_current');
-  const a = getHw().sort((x, y) => x.date.localeCompare(y.date));
-  const list = document.getElementById('list');
+  const name = localStorage.getItem('dz_current');
+  document.getElementById('who').textContent = name;
+  document.getElementById('hello').textContent = 'Привет, ' + name + '!';
 
-  const notDone = a.filter(h => !h.done).length;
+  const all = getHw().sort((x, y) => x.date.localeCompare(y.date));
+  const notDone = all.filter(h => !h.done).length;
   document.getElementById('counter').textContent =
+    all.length === 0 ? 'Пока ничего не задано' :
     notDone === 0 ? 'Всё сделано, молодец! 🎉' :
-    notDone === 1 ? 'Осталась 1 домашка' :
-    'Осталось домашек: ' + notDone;
-  document.getElementById('hello').textContent = 'Привет, ' + localStorage.getItem('dz_current') + '!';
+    notDone === 1 ? 'Осталось заданий: 1' :
+    'Осталось заданий: ' + notDone;
 
-  if (a.length === 0) {
-    list.innerHTML = '<div class="empty"><div class="big">🌤</div>Домашек нет!<br>Нажми «＋ Добавить домашку»</div>';
+  let list = all;
+  if (filter === 'active') list = all.filter(h => !h.done);
+  if (filter === 'done')   list = all.filter(h => h.done);
+
+  const box = document.getElementById('list');
+  if (list.length === 0) {
+    const msg = filter === 'done' ? 'Пока нет выполненных заданий' :
+                filter === 'active' && all.length > 0 ? 'Всё сделано! 🎉' :
+                'Заданий нет!<br>Нажми «＋ Добавить задание»';
+    box.innerHTML = '<div class="empty"><div class="big">🌤</div>' + msg + '</div>';
     return;
   }
-  list.innerHTML = a.map((h, i) => `
-    <div class="hw \${h.done ? 'done' : ''}">
-      <div class="info">
-        <div class="subj">\${h.subject}</div>
-        <div class="date ${dateClass(h.date)}">📅 ${h.date} · \${dateWord(h.date)}</div>
-        <div class="txt">\${h.text || ''}</div>
-      </div>
-      <div class="acts">
-        <button class="ok" onclick="toggleDone(${i})">${h.done ? '↩' : '✔'}</button>
-        <button onclick="delHw(\${i})">🗑</button>
-      </div>
-    </div>`).join('');
+  box.innerHTML = list.map(h => {
+    const i = all.indexOf(h);
+    return '<div class="hw ' + (h.done ? 'done' : '') + '">'
+      + '<div class="info">'
+      + '<div class="subj">' + esc(h.subject) + '</div>'
+      + '<div class="date ' + dateClass(h.date) + '">📅 ' + h.date + ' · ' + dateWord(h.date) + '</div>'
+      + '<div class="txt">' + esc(h.text) + '</div>'
+      + '</div>'
+      + '<div class="acts">'
+      + '<button class="ok" onclick="toggleDone(' + i + ')">' + (h.done ? '↩' : '✔') + '</button>'
+      + '<button onclick="openEdit(' + i + ')">✏️</button>'
+      + '<button onclick="delHw(' + i + ')">🗑</button>'
+      + '</div>'
+      + '</div>';
+  }).join('');
 }
 
 if (localStorage.getItem('dz_current')) showMain();
