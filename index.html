@@ -20,7 +20,6 @@ input:focus,textarea:focus,select:focus{border-color:#2b5fd9}
 textarea{min-height:90px;resize:vertical}
 .btn{width:100%;padding:13px;border:0;border-radius:12px;background:linear-gradient(90deg,#2b5fd9,#6a3bd8);color:#fff;font-size:16px;font-weight:600;cursor:pointer;margin-top:18px}
 .btn:hover{filter:brightness(1.1)}
-.btn-sm{width:auto;padding:8px 16px;font-size:14px;margin:0}
 .link{color:#2b5fd9;font-weight:600;cursor:pointer;display:inline-block;margin-top:16px}
 .note{color:#8b97ad;font-size:12px;margin-top:14px}
 #app{position:relative;z-index:2;max-width:680px;margin:0 auto;padding:0 14px 90px}
@@ -43,6 +42,7 @@ header{background:linear-gradient(90deg,#123a7a,#6a3bd8);margin:0 -14px 16px;pad
 .date.late{color:#d33;font-weight:700}
 .date.soon{color:#e8890c;font-weight:600}
 .txt{font-size:14px;color:#33415c;white-space:pre-wrap;word-wrap:break-word}
+.donemark{display:inline-block;font-size:12px;color:#28a745;background:#e8f7ee;border-radius:12px;padding:3px 10px;margin-top:6px}
 .photo-thumb{margin-top:8px;max-width:180px;max-height:120px;border-radius:10px;cursor:pointer;border:2px solid #dbe4f5}
 .acts{display:flex;flex-direction:column;gap:8px;justify-content:center}
 .acts button{width:38px;height:38px;border:0;border-radius:10px;background:#eef2fb;cursor:pointer;font-size:16px}
@@ -99,6 +99,7 @@ header{background:linear-gradient(90deg,#123a7a,#6a3bd8);margin:0 -14px 16px;pad
         <div class="hello" id="hello"></div>
         <div class="left count" id="count"></div>
         <div class="chip">&#127809; Новогодняя доска · общая</div>
+        <div class="chip" id="doneChip"></div>
       </div>
       <button class="out" onclick="logout()">Выйти</button>
     </div>
@@ -232,6 +233,21 @@ db.ref('tasks').on('value', function(snap){
   if(user){ renderList(); updateCount(); }
 });
 
+// Отметка «сделано» теперь у каждого своя
+function isDone(k){
+  var h = all[k];
+  if(!h) return false;
+  if(h.doneBy) return !!h.doneBy[user];
+  return !!h.done; // старые задания без doneBy
+}
+
+function canDelete(k){
+  var h = all[k];
+  if(!h) return false;
+  // старые задания без автора может убрать любой, новые — только автор
+  return !h.author || h.author === user;
+}
+
 function setFilter(f){
   filter = f;
   ['active','done','all'].forEach(function(x){
@@ -242,8 +258,20 @@ function setFilter(f){
 
 function updateCount(){
   var n = 0;
-  Object.keys(all).forEach(function(k){ if(!all[k].done) n++; });
+  var people = {};
+  Object.keys(all).forEach(function(k){
+    var h = all[k];
+    if(!h) return;
+    if(h.doneBy){
+      Object.keys(h.doneBy).forEach(function(p){ people[p] = true; });
+    }
+    if(!isDone(k)) n++;
+  });
   $('count').textContent = 'Осталось заданий: ' + n;
+  var cnt = Object.keys(people).length;
+  $('doneChip').innerHTML = '&#9989; Сделали: ' + cnt + (cnt === 1 ? ' человек' : ' человек');
+  if(cnt === 0) $('doneChip').style.display = 'none';
+  else $('doneChip').style.display = 'inline-flex';
 }
 
 function dateWord(d){
@@ -272,8 +300,8 @@ function renderList(){
   var keys = Object.keys(all).filter(function(k){
     var h = all[k];
     if(!h) return false;
-    if(filter === 'active') return !h.done;
-    if(filter === 'done') return !!h.done;
+    if(filter === 'active') return !isDone(k);
+    if(filter === 'done') return isDone(k);
     return true;
   }).sort(function(a,b){
     var da = all[a].date || '9999', db2 = all[b].date || '9999';
@@ -290,18 +318,29 @@ function renderList(){
 
   box.innerHTML = keys.map(function(k){
     var h = all[k];
-    return '<div class="hw' + (h.done ? ' done' : '') + '">' +
+    var done = isDone(k);
+    // сколько людей отметили это задание
+    var cnt = 0;
+    if(h.doneBy) cnt = Object.keys(h.doneBy).length;
+    var doneBadge = (cnt > 0 && !done) ? '<div class="donemark">&#9989; Сделали: ' + cnt + '</div>' : '';
+
+    // редактировать и удалять может только автор (старые задания — любой)
+    var owner = canDelete(k);
+    var acts = '<div class="acts">';
+    acts += '<button onclick="toggleDone(\'' + k + '\')">' + (done ? '&#8634;' : '&#10003;') + '</button>';
+    if(owner) acts += '<button onclick="openEdit(\'' + k + '\')">&#9999;&#65039;</button>';
+    if(owner) acts += '<button onclick="delTask(\'' + k + '\')">&#128465;&#65039;</button>';
+    acts += '</div>';
+
+    return '<div class="hw' + (done ? ' done' : '') + '">' +
       '<div class="info">' +
         '<div class="subj">' + esc(h.subject) + '</div>' +
         '<div class="date ' + dateClass(h.date) + '">&#128197; ' + esc(h.date) + ' · ' + dateWord(h.date) + '</div>' +
         '<div class="txt">' + esc(h.text) + '</div>' +
+        doneBadge +
         (h.photo ? '<img class="photo-thumb" src="' + h.photo + '" onclick="openPhoto(this.src)">' : '') +
       '</div>' +
-      '<div class="acts">' +
-        '<button onclick="toggleDone(\'' + k + '\')">' + (h.done ? '&#8634;' : '&#10003;') + '</button>' +
-        '<button onclick="openEdit(\'' + k + '\')">&#9999;&#65039;</button>' +
-        '<button onclick="delTask(\'' + k + '\')">&#128465;&#65039;</button>' +
-      '</div>' +
+      acts +
     '</div>';
   }).join('');
 }
@@ -321,7 +360,7 @@ function openAdd(){
 
 function openEdit(k){
   var h = all[k];
-  if(!h) return;
+  if(!h || !canDelete(k)) return;
   editingKey = k;
   $('editTitle').textContent = 'Редактировать';
   $('mSubject').value = h.subject || '';
@@ -341,23 +380,28 @@ function saveTask(){
   var txt = $('mText').value.trim();
   var d = $('mDate').value;
   if(!subj || !txt) return alert('Заполни предмет и задание');
-  var data = { subject: subj, text: txt, date: d, done: false, photo: currentPhoto || '' };
+  var data = { subject: subj, text: txt, date: d, photo: currentPhoto || '' };
   if(editingKey){
-    data.done = all[editingKey] ? all[editingKey].done : false;
     db.ref('tasks/' + editingKey).update(data).catch(function(){ alert('Нет связи с базой'); });
   } else {
+    data.author = user;          // запоминаем автора — он не показывается, но удалять сможет только он
     db.ref('tasks').push(data).catch(function(){ alert('Нет связи с базой'); });
   }
   closeModal('editModal');
 }
 
+// Галочка «сделано» — личная: пишем/убираем только свой ник в doneBy
 function toggleDone(k){
-  var h = all[k];
-  if(!h) return;
-  db.ref('tasks/' + k).update({ done: !h.done });
+  if(!all[k]) return;
+  if(isDone(k)){
+    db.ref('tasks/' + k + '/doneBy/' + user).remove();
+  } else {
+    db.ref('tasks/' + k + '/doneBy/' + user).set(true);
+  }
 }
 
 function delTask(k){
+  if(!canDelete(k)) return;
   if(!confirm('Удалить задание? Удалится для всех.')) return;
   db.ref('tasks/' + k).remove();
 }
