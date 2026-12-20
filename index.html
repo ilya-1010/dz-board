@@ -1,22 +1,174 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="utf-8">
-    <title>ДЗ Доска</title>
-    <style>
-      body { font-family: sans-serif; padding: 20px; color: #333; }
-      h1 { color: #2c3e50; }
-      .task { background: #f4f4f4; padding: 15px; margin-bottom: 10px; border-radius: 5px; }
-    </style>
-  </head>
-  <body>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ДЗ Доска</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: #eef2f7; color: #222; }
+  .screen { max-width: 480px; margin: 0 auto; padding: 16px; min-height: 100vh; }
+  h1 { font-size: 24px; margin: 12px 0; }
+  .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 12px;
+          box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  input, select, textarea { width: 100%; padding: 12px; margin: 6px 0 12px;
+          border: 1px solid #ccd; border-radius: 8px; font-size: 16px; }
+  button { width: 100%; padding: 13px; border: 0; border-radius: 8px;
+           font-size: 16px; cursor: pointer; }
+  .btn-main { background: #3a6df0; color: #fff; }
+  .btn-green { background: #2e9e5b; color: #fff; }
+  .btn-gray { background: #e3e8ef; color: #333; margin-top: 8px; }
+  .err { color: #c0392b; font-size: 14px; min-height: 18px; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; }
+  .hw { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .hw .info { flex: 1; }
+  .hw .subj { font-weight: bold; font-size: 17px; }
+  .hw .date { color: #3a6df0; font-size: 14px; margin: 2px 0; }
+  .hw .txt { font-size: 15px; }
+  .hw .small button { width: auto; padding: 6px 10px; font-size: 13px; }
+  .done .subj, .done .txt, .done .date { text-decoration: line-through; opacity: .5; }
+  .empty { text-align: center; color: #888; padding: 30px 0; }
+</style>
+</head>
+<body>
+
+<!-- ЭКРАН ВХОДА -->
+<div id="auth" class="screen">
+  <div class="card">
     <h1>🎓 ДЗ Доска</h1>
-    <p>Твоя доска готова! Теперь приложение её увидит.</p>
-    <div class="task">
-      <strong>Задание 1:</strong> Собери APK в Actions.
-    </div>
-    <div class="task">
-      <strong>Задание 2:</strong> Установи на телефон.
-    </div>
-  </body>
+    <p style="margin-bottom:10px" id="modeTitle">Вход</p>
+    <input id="login" placeholder="Логин" autocomplete="off">
+    <input id="pass" type="password" placeholder="Пароль">
+    <div class="err" id="err"></div>
+    <button class="btn-main" id="enterBtn" onclick="enter()">Войти</button>
+    <button class="btn-gray" onclick="switchMode()">Регистрация</button>
+  </div>
+</div>
+
+<!-- ГЛАВНЫЙ ЭКРАН -->
+<div id="main" class="screen" style="display:none">
+  <div class="topbar">
+    <h1 id="hello">Домашки</h1>
+    <button class="btn-gray" style="width:auto" onclick="logout()">Выйти</button>
+  </div>
+  <div id="list"></div>
+  <button class="btn-green" onclick="showForm()">＋ Добавить домашку</button>
+</div>
+
+<!-- ФОРМА ДОБАВЛЕНИЯ -->
+<div id="form" class="screen" style="display:none">
+  <div class="card">
+    <h1>Новая домашка</h1>
+    <label>Предмет</label>
+    <input id="fSubj" placeholder="Например: Математика">
+    <label>Что задали</label>
+    <textarea id="fText" rows="3" placeholder="Например: №345, стр. 78"></textarea>
+    <label>К какому числу</label>
+    <input id="fDate" type="date">
+    <button class="btn-green" onclick="saveHw()">Сохранить</button>
+    <button class="btn-gray" onclick="showMain()">Отмена</button>
+  </div>
+</div>
+
+<script>
+let mode = 'login';
+
+function users() { return JSON.parse(localStorage.getItem('dz_users') || '[]'); }
+function saveUsers(u) { localStorage.setItem('dz_users', JSON.stringify(u)); }
+
+function switchMode() {
+  mode = mode === 'login' ? 'register' : 'login';
+  document.getElementById('modeTitle').textContent =
+    mode === 'login' ? 'Вход' : 'Регистрация (придумай логин и пароль)';
+  document.getElementById('enterBtn').textContent =
+    mode === 'login' ? 'Войти' : 'Зарегистрироваться';
+  document.getElementById('err').textContent = '';
+}
+
+function enter() {
+  const l = document.getElementById('login').value.trim();
+  const p = document.getElementById('pass').value;
+  const err = document.getElementById('err');
+  if (!l || !p) { err.textContent = 'Заполни оба поля'; return; }
+  const all = users();
+  const found = all.find(u => u.login === l);
+  if (mode === 'register') {
+    if (found) { err.textContent = 'Такой логин уже есть'; return; }
+    all.push({ login: l, pass: p });
+    saveUsers(all);
+  } else {
+    if (!found || found.pass !== p) { err.textContent = 'Неверный логин или пароль'; return; }
+  }
+  localStorage.setItem('dz_current', l);
+  showMain();
+}
+
+function logout() { localStorage.removeItem('dz_current'); location.reload(); }
+
+function hwKey() { return 'dz_hw_' + localStorage.getItem('dz_current'); }
+function getHw() { return JSON.parse(localStorage.getItem(hwKey()) || '[]'); }
+function setHw(a) { localStorage.setItem(hwKey(), JSON.stringify(a)); }
+
+function showForm() {
+  document.getElementById('main').style.display = 'none';
+  document.getElementById('form').style.display = 'block';
+  document.getElementById('fSubj').value = '';
+  document.getElementById('fText').value = '';
+  document.getElementById('fDate').value = '';
+}
+
+function saveHw() {
+  const s = document.getElementById('fSubj').value.trim();
+  const t = document.getElementById('fText').value.trim();
+  const d = document.getElementById('fDate').value;
+  if (!s || !d) { alert('Заполни предмет и дату'); return; }
+  const a = getHw();
+  a.push({ subject: s, text: t, date: d, done: false });
+  setHw(a);
+  showMain();
+}
+
+function toggleDone(i) {
+  const a = getHw();
+  a[i].done = !a[i].done;
+  setHw(a);
+  showMain();
+}
+
+function delHw(i) {
+  const a = getHw();
+  a.splice(i, 1);
+  setHw(a);
+  showMain();
+}
+
+function showMain() {
+  document.getElementById('auth').style.display = 'none';
+  document.getElementById('form').style.display = 'none';
+  document.getElementById('main').style.display = 'block';
+  document.getElementById('hello').textContent = 'Привет, ' + localStorage.getItem('dz_current') + '!';
+  const a = getHw().sort((x, y) => x.date.localeCompare(y.date));
+  const list = document.getElementById('list');
+  if (a.length === 0) {
+    list.innerHTML = '<div class="empty">Домашек нет 🎉<br>Нажми «Добавить домашку»</div>';
+    return;
+  }
+  list.innerHTML = a.map((h, i) => `
+    <div class="card hw ${h.done ? 'done' : ''}">
+      <div class="info">
+        <div class="subj">${h.subject}</div>
+        <div class="date">📅 ${h.date}</div>
+        <div class="txt">${h.text || ''}</div>
+      </div>
+      <div class="small">
+        <button onclick="toggleDone(${i})">${h.done ? '↩' : '✔'}</button>
+        <button onclick="delHw(${i})">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+// Автовход, если уже входил
+if (localStorage.getItem('dz_current')) showMain();
+</script>
+</body>
 </html>
